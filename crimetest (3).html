@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Crime Purity Test</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f1ede2;
+            --ink: #1c1b19;
+            --faded: #6d6a60;
+            --rule: #bdb7a6;
+            --stamp: #9b2c2c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Special Elite', 'Courier New', Courier, monospace;
+            background: var(--paper);
+            color: var(--ink);
+            line-height: 1.5;
+            padding: 2.5rem 1rem 4rem;
+        }
+
+        .sheet {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-id {
+            font-size: 0.8rem;
+            color: var(--faded);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            line-height: 1.15;
+        }
+
+        .instructions {
+            margin-top: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .disclaimer {
+            margin-top: 2rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--faded);
+            font-size: 0.8rem;
+            color: var(--faded);
+        }
+
+        .scorebar {
+            position: sticky;
+            top: 0;
+            background: var(--paper);
+            border-bottom: 1px solid var(--ink);
+            padding: 0.6rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .scorebar .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .scorebar .detail {
+            font-size: 0.8rem;
+            color: var(--faded);
+        }
+
+        .stamp {
+            border: 2px solid var(--stamp);
+            color: var(--stamp);
+            padding: 0.1rem 0.7rem;
+            font-size: 1.7rem;
+            line-height: 1.3;
+            min-width: 4.2rem;
+            text-align: center;
+        }
+
+        .reset {
+            font-family: inherit;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: none;
+            border: 1px solid var(--ink);
+            color: var(--ink);
+            padding: 0.35rem 0.8rem;
+            cursor: pointer;
+        }
+
+        .reset:hover { background: var(--ink); color: var(--paper); }
+
+        ol { list-style: none; }
+
+        .item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding: 0.55rem 0;
+            border-bottom: 1px dotted var(--rule);
+            cursor: pointer;
+        }
+
+        .item .num {
+            color: var(--faded);
+            font-size: 0.85rem;
+            min-width: 2.2rem;
+            padding-top: 0.15rem;
+        }
+
+        .item .text { flex: 1; }
+
+        .item input {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid var(--ink);
+            background: transparent;
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .item input:checked::after {
+            content: "X";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            line-height: 1;
+            color: var(--stamp);
+        }
+
+        .item:has(input:checked) .text {
+            text-decoration: line-through;
+            text-decoration-color: var(--stamp);
+            color: var(--faded);
+        }
+
+        .item:focus-within { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+        .category { margin-top: 2rem; }
+
+        .category h2 {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 0.95rem;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 0.3rem;
+        }
+
+        .category .count {
+            font-size: 0.8rem;
+            color: var(--faded);
+            letter-spacing: 0.05em;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        .meters {
+            position: sticky;
+            top: 1rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: space-between;
+            padding-top: 0.6rem;
+        }
+
+        .meter {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+
+        .meter .label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .meter .value {
+            color: var(--stamp);
+            font-size: 1rem;
+            line-height: 1.2;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .meter .sub {
+            font-size: 0.7rem;
+            color: var(--faded);
+            min-height: 1em;
+        }
+
+        .track {
+            width: 24px;
+            height: 50vh;
+            max-height: 400px;
+            min-height: 180px;
+            border: 1.5px solid var(--ink);
+            position: relative;
+            margin-top: 0.4rem;
+            background: repeating-linear-gradient(to top, transparent 0, transparent 19px, var(--rule) 19px, var(--rule) 20px);
+        }
+
+        .fill {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: var(--fill, 0%);
+            background: var(--ink);
+            transition: height 0.25s ease;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.6rem; }
+            .detail { display: none; }
+        }
+
+        @media (max-width: 760px) {
+            body { padding-bottom: 5.5rem; }
+            .layout { grid-template-columns: 1fr; }
+            .meters {
+                position: fixed;
+                left: 0; right: 0; bottom: 0;
+                top: auto;
+                z-index: 20;
+                background: var(--paper);
+                border-top: 1px solid var(--ink);
+                padding: 0.5rem 1rem 0.6rem;
+                gap: 1.25rem;
+            }
+            .meter { display: grid; grid-template-columns: auto 1fr; column-gap: 0.6rem; align-items: center; }
+            .meter .label { grid-column: 1; grid-row: 1; justify-self: start; }
+            .meter .value { grid-column: 2; grid-row: 1; justify-self: end; font-size: 0.9rem; }
+            .meter .sub { display: none; }
+            .track { grid-column: 1 / -1; width: 100%; height: 8px; min-height: 0; max-height: none; margin-top: 0.2rem; background: none; }
+            .fill { top: 0; right: auto; height: auto; width: var(--fill, 0%); transition: width 0.25s ease; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <header>
+            <h1>The Crime Purity Test</h1>
+            <p class="instructions">
+                There are 100 crimes total in this checklist. To complete the test, check each one you have allegedly committed.
+                The higher your score is, the more innocent you are in the eyes of the law. Your results are not recorded.
+            </p>
+        </header>
+
+        <div class="layout">
+
+        <div class="main">
+
+        <div class="scorebar">
+            <div>
+                <div class="label">Purity score</div>
+                <div class="detail" id="detail">0 / 100</div>
+            </div>
+            <div class="stamp" id="score">100</div>
+            <button class="reset" onclick="resetAll()">Reset</button>
+        </div>
+
+        <div id="testList"></div>
+        </div>
+
+            <aside class="meters" aria-label="Estimated sentence">
+                <div class="meter">
+                    <div class="label">Prison time</div>
+                    <div class="value" id="yearsVal">0 yrs</div>
+                    <div class="sub" id="yearsSub">&nbsp;</div>
+                    <div class="track"><div class="fill" id="yearsFill"></div></div>
+                </div>
+                <div class="meter">
+                    <div class="label">Fines owed</div>
+                    <div class="value" id="fineVal">$0</div>
+                    <div class="sub">&nbsp;</div>
+                    <div class="track"><div class="fill" id="fineFill"></div></div>
+                </div>
+            </aside>
+        </div>
+
+
+        <footer class="disclaimer">
+            This website and its contents are for entertainment only. This website is not legal advice, and not encouragement to break the law. Jail and fine meters are rough estimates based on U.S. sentences, added up as if every sentence were served in full and back to back. A life sentence counts as 79 years.
+        </footer>
+    </div>
+
+    <script>
+        const categories = [
+            {
+                        "name": "Public Nuisance & Trespassing",
+                        "items": [
+                                    {
+                                                "t": "Jaywalked",
+                                                "y": 0,
+                                                "f": 50
+                                    },
+                                    {
+                                                "t": "Littered",
+                                                "y": 0,
+                                                "f": 250
+                                    },
+                                    {
+                                                "t": "Smoked or vaped in a prohibited area",
+                                                "y": 0,
+                                                "f": 100
+                                    },
+                                    {
+                                                "t": "Brought outside food/drink into a venue that banned it",
+                                                "y": 0,
+                                                "f": 0
+                                    },
+                                    {
+                                                "t": "Trespassed on clearly private property (no breaking in)",
+                                                "y": 0.1,
+                                                "f": 500
+                                    },
+                                    {
+                                                "t": "Ignored a “No Trespassing” or “Employees Only” sign",
+                                                "y": 0.1,
+                                                "f": 250
+                                    }
+                        ]
+            },
+            {
+                        "name": "Alcohol and Substances",
+                        "items": [
+                                    {
+                                                "t": "Drunk alcohol while underage",
+                                                "y": 0,
+                                                "f": 500
+                                    },
+                                    {
+                                                "t": "Purchased alcohol for someone underage",
+                                                "y": 0.5,
+                                                "f": 1500
+                                    },
+                                    {
+                                                "t": "Possessed a small amount of marijuana where it was still illegal",
+                                                "y": 0.1,
+                                                "f": 500
+                                    },
+                                    {
+                                                "t": "Possessed illegal drugs harder than marijuana",
+                                                "y": 1,
+                                                "f": 2500
+                                    },
+                                    {
+                                                "t": "Sold or distributed marijuana",
+                                                "y": 3,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Sold or distributed harder drugs",
+                                                "y": 8,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Cultivated or manufactured illegal drugs",
+                                                "y": 8,
+                                                "f": 50000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Vehicular Crimes",
+                        "items": [
+                                    {
+                                                "t": "Parked illegally or overstayed a meter",
+                                                "y": 0,
+                                                "f": 75
+                                    },
+                                    {
+                                                "t": "Driven significantly over the speed limit",
+                                                "y": 0,
+                                                "f": 400
+                                    },
+                                    {
+                                                "t": "Used a phone while driving where prohibited",
+                                                "y": 0,
+                                                "f": 150
+                                    },
+                                    {
+                                                "t": "Driven without a valid license or while it was suspended",
+                                                "y": 0.5,
+                                                "f": 1000
+                                    },
+                                    {
+                                                "t": "Driven under the influence of alcohol or drugs",
+                                                "y": 1,
+                                                "f": 3000
+                                    },
+                                    {
+                                                "t": "Left the scene of an accident you were involved in",
+                                                "y": 2,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Stole a motor vehicle",
+                                                "y": 5,
+                                                "f": 10000
+                                    },
+                                    {
+                                                "t": "Committed vehicular manslaughter or killed someone while driving recklessly/intoxicated",
+                                                "y": 8,
+                                                "f": 25000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Theft & Burglary",
+                        "items": [
+                                    {
+                                                "t": "Rode public transit without paying the fare",
+                                                "y": 0,
+                                                "f": 100
+                                    },
+                                    {
+                                                "t": "Sneaked into a movie, concert, or event without paying",
+                                                "y": 0.1,
+                                                "f": 500
+                                    },
+                                    {
+                                                "t": "Taken a “free” hotel/airport item that wasn’t actually free",
+                                                "y": 0,
+                                                "f": 100
+                                    },
+                                    {
+                                                "t": "Kept extra change a cashier accidentally gave you",
+                                                "y": 0,
+                                                "f": 0
+                                    },
+                                    {
+                                                "t": "Shoplifted something small (under ~$20)",
+                                                "y": 0.1,
+                                                "f": 500
+                                    },
+                                    {
+                                                "t": "Shoplifted something of higher value",
+                                                "y": 1,
+                                                "f": 2500
+                                    },
+                                    {
+                                                "t": "Stolen money or belongings from a friend or roommate",
+                                                "y": 1,
+                                                "f": 2000
+                                    },
+                                    {
+                                                "t": "Stolen from a family member",
+                                                "y": 1,
+                                                "f": 2000
+                                    },
+                                    {
+                                                "t": "Taken supplies or merchandise from an employer",
+                                                "y": 1,
+                                                "f": 2000
+                                    },
+                                    {
+                                                "t": "Time-theft at work (significant deliberate clock fraud)",
+                                                "y": 0.5,
+                                                "f": 1500
+                                    },
+                                    {
+                                                "t": "Broken into a car (or attempted to)",
+                                                "y": 2,
+                                                "f": 3000
+                                    },
+                                    {
+                                                "t": "Stolen a bicycle or similar item",
+                                                "y": 1,
+                                                "f": 2000
+                                    },
+                                    {
+                                                "t": "Committed simple theft (not shoplifting)",
+                                                "y": 1,
+                                                "f": 2500
+                                    },
+                                    {
+                                                "t": "Broke into a home or building (burglary)",
+                                                "y": 8,
+                                                "f": 10000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Fraud & Forgery",
+                        "items": [
+                                    {
+                                                "t": "Lied about your age to get a discount or access",
+                                                "y": 0,
+                                                "f": 100
+                                    },
+                                    {
+                                                "t": "Used a fake ID or someone else’s ID for a minor purpose",
+                                                "y": 0.25,
+                                                "f": 1000
+                                    },
+                                    {
+                                                "t": "Used a stolen credit/debit card or card details",
+                                                "y": 2,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Made fraudulent returns at a store",
+                                                "y": 1,
+                                                "f": 2500
+                                    },
+                                    {
+                                                "t": "Lied on an insurance claim for personal benefit",
+                                                "y": 2,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Committed minor insurance fraud",
+                                                "y": 1,
+                                                "f": 2500
+                                    },
+                                    {
+                                                "t": "Lied on official forms or applications for financial benefit",
+                                                "y": 2,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Used a fake ID for something more serious than entry/drinks",
+                                                "y": 2,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Sold counterfeit or fake goods",
+                                                "y": 5,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Engaged in significant identity theft",
+                                                "y": 5,
+                                                "f": 25000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Cyber & Digital Crimes",
+                        "items": [
+                                    {
+                                                "t": "Used someone else’s Netflix/Spotify/Hulu account without permission",
+                                                "y": 0,
+                                                "f": 250
+                                    },
+                                    {
+                                                "t": "Impersonated someone else online for personal gain",
+                                                "y": 1,
+                                                "f": 2500
+                                    },
+                                    {
+                                                "t": "Downloaded or shared copyrighted material on a large scale",
+                                                "y": 3,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Hacked into someone else’s accounts or devices",
+                                                "y": 5,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Distributed malware, ransomware, or ran phishing schemes",
+                                                "y": 10,
+                                                "f": 100000
+                                    }
+                        ]
+            },
+            {
+                        "name": "White-Collar & Organized Crime",
+                        "items": [
+                                    {
+                                                "t": "Committed fraud against a company or individual",
+                                                "y": 5,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Committed tax evasion",
+                                                "y": 5,
+                                                "f": 100000
+                                    },
+                                    {
+                                                "t": "Bribed someone or accepted a bribe",
+                                                "y": 8,
+                                                "f": 100000
+                                    },
+                                    {
+                                                "t": "Engaged in money laundering",
+                                                "y": 10,
+                                                "f": 250000
+                                    },
+                                    {
+                                                "t": "Ran or participated in an illegal gambling operation",
+                                                "y": 3,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Smuggled goods across a border",
+                                                "y": 5,
+                                                "f": 100000
+                                    },
+                                    {
+                                                "t": "Smuggled people or engaged in human smuggling",
+                                                "y": 10,
+                                                "f": 250000
+                                    },
+                                    {
+                                                "t": "Committed major fraud against the government or large institution",
+                                                "y": 10,
+                                                "f": 1000000
+                                    },
+                                    {
+                                                "t": "Participated in organized crime or a criminal enterprise",
+                                                "y": 20,
+                                                "f": 250000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Property Damage & Public Disorder",
+                        "items": [
+                                    {
+                                                "t": "Vandalized property (graffiti, keying a car, etc.)",
+                                                "y": 1,
+                                                "f": 3000
+                                    },
+                                    {
+                                                "t": "Damaged someone else’s property out of anger or for fun",
+                                                "y": 1,
+                                                "f": 3000
+                                    },
+                                    {
+                                                "t": "Committed arson or intentionally set a fire illegally",
+                                                "y": 10,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Participated in a riot involving violence or property destruction",
+                                                "y": 5,
+                                                "f": 10000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Threats & Weapons",
+                        "items": [
+                                    {
+                                                "t": "Blackmailed or extorted someone",
+                                                "y": 8,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Stalked or repeatedly harassed someone",
+                                                "y": 3,
+                                                "f": 10000
+                                    },
+                                    {
+                                                "t": "Made credible threats of violence",
+                                                "y": 3,
+                                                "f": 10000
+                                    },
+                                    {
+                                                "t": "Been in a physical fight that constituted assault",
+                                                "y": 1,
+                                                "f": 2000
+                                    },
+                                    {
+                                                "t": "Carried a weapon illegally",
+                                                "y": 2,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Possessed a firearm illegally",
+                                                "y": 5,
+                                                "f": 10000
+                                    },
+                                    {
+                                                "t": "Brandished a weapon to threaten someone",
+                                                "y": 5,
+                                                "f": 10000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Obstruction & Justice System",
+                        "items": [
+                                    {
+                                                "t": "Resisted or obstructed a police officer",
+                                                "y": 1,
+                                                "f": 2000
+                                    },
+                                    {
+                                                "t": "Provided false information to law enforcement",
+                                                "y": 1,
+                                                "f": 2000
+                                    },
+                                    {
+                                                "t": "Evaded arrest or fled from police",
+                                                "y": 2,
+                                                "f": 5000
+                                    },
+                                    {
+                                                "t": "Destroyed evidence or obstructed a criminal investigation",
+                                                "y": 5,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Helped someone else commit a serious crime (accessory)",
+                                                "y": 7,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Committed perjury (lied under oath)",
+                                                "y": 5,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Violated a restraining order or court order",
+                                                "y": 1,
+                                                "f": 2500
+                                    },
+                                    {
+                                                "t": "Tampered with a witness or attempted to",
+                                                "y": 10,
+                                                "f": 250000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Felony Violent Crimes",
+                        "items": [
+                                    {
+                                                "t": "Committed assault that caused injury",
+                                                "y": 5,
+                                                "f": 10000
+                                    },
+                                    {
+                                                "t": "Committed assault with a weapon",
+                                                "y": 10,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Committed robbery (theft involving force or threat of force)",
+                                                "y": 10,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Participated in a home invasion",
+                                                "y": 20,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Kidnapped or unlawfully restrained someone",
+                                                "y": 20,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Held someone against their will for ransom or leverage",
+                                                "y": 30,
+                                                "f": 250000
+                                    },
+                                    {
+                                                "t": "Tortured or intentionally inflicted severe prolonged pain on someone",
+                                                "y": 20,
+                                                "f": 250000
+                                    },
+                                    {
+                                                "t": "Committed sexual assault",
+                                                "y": 15,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Committed armed robbery",
+                                                "y": 15,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Shot at another person",
+                                                "y": 15,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Stabbed or seriously wounded someone with a weapon",
+                                                "y": 15,
+                                                "f": 50000
+                                    },
+                                    {
+                                                "t": "Ordered or arranged for violence against another person",
+                                                "y": 25,
+                                                "f": 100000
+                                    },
+                                    {
+                                                "t": "Killed someone in the heat of the moment (manslaughter)",
+                                                "y": 12,
+                                                "f": 25000
+                                    },
+                                    {
+                                                "t": "Killed someone with premeditation (murder)",
+                                                "y": 79,
+                                                "f": 250000,
+                                                "life": true
+                                    },
+                                    {
+                                                "t": "Hired or attempted to hire someone to kill another person",
+                                                "y": 20,
+                                                "f": 250000
+                                    },
+                                    {
+                                                "t": "Participated in a killing for hire or contract violence",
+                                                "y": 79,
+                                                "f": 250000,
+                                                "life": true
+                                    },
+                                    {
+                                                "t": "Poisoned someone or attempted to",
+                                                "y": 20,
+                                                "f": 100000
+                                    }
+                        ]
+            },
+            {
+                        "name": "Mass Destruction",
+                        "items": [
+                                    {
+                                                "t": "Engaged in terrorism or material support for a terrorist act",
+                                                "y": 25,
+                                                "f": 250000
+                                    },
+                                    {
+                                                "t": "Planted or detonated an explosive device with intent to harm",
+                                                "y": 30,
+                                                "f": 250000
+                                    },
+                                    {
+                                                "t": "Committed a mass casualty attack or attempted one",
+                                                "y": 79,
+                                                "f": 250000,
+                                                "life": true
+                                    },
+                                    {
+                                                "t": "Engaged in genocide, ethnic cleansing, or systematic mass murder",
+                                                "y": 79,
+                                                "f": 1000000,
+                                                "life": true
+                                    },
+                                    {
+                                                "t": "Committed or directed acts of torture, war crimes, or crimes against humanity",
+                                                "y": 79,
+                                                "f": 250000,
+                                                "life": true
+                                    }
+                        ]
+            }
+];
+
+        const list = document.getElementById('testList');
+        let n = 0;
+        let maxYears = 0, maxFines = 0;
+
+        categories.forEach(cat => {
+            const section = document.createElement('section');
+            section.className = 'category';
+
+            const h2 = document.createElement('h2');
+            const title = document.createElement('span');
+            title.textContent = cat.name;
+            const count = document.createElement('span');
+            count.className = 'count';
+            h2.append(title, count);
+
+            const ol = document.createElement('ol');
+            cat.items.forEach(q => {
+                n++;
+                maxYears += q.y;
+                maxFines += q.f;
+
+                const li = document.createElement('li');
+                const label = document.createElement('label');
+                label.className = 'item';
+
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.dataset.y = q.y;
+                cb.dataset.f = q.f;
+                if (q.life) cb.dataset.life = '1';
+                cb.addEventListener('change', calculateScore);
+
+                const num = document.createElement('span');
+                num.className = 'num';
+                num.textContent = String(n).padStart(3, '0');
+
+                const text = document.createElement('span');
+                text.className = 'text';
+                text.textContent = q.t;
+
+                label.append(cb, num, text);
+                li.appendChild(label);
+                ol.appendChild(li);
+            });
+
+            section.append(h2, ol);
+            list.appendChild(section);
+        });
+
+        function fmtYears(y) {
+            if (y < 0.05) return '0 yrs';
+            if (y < 1) return Math.max(1, Math.round(y * 12)) + ' mo';
+            if (y < 10) return (Math.round(y * 10) / 10) + ' yrs';
+            return Math.round(y) + ' yrs';
+        }
+
+        function fmtMoney(f) {
+            if (f < 10000) return '$' + f.toLocaleString('en-US');
+            if (f < 1000000) return '$' + Math.round(f / 1000) + 'K';
+            return '$' + (Math.round(f / 100000) / 10) + 'M';
+        }
+
+        // Square-root scale so small totals still move the gauge
+        function fillPct(value, max) {
+            return Math.round(Math.sqrt(value / max) * 100) + '%';
+        }
+
+        function calculateScore() {
+            const boxes = document.querySelectorAll('#testList input');
+            const total = boxes.length;
+            let checked = 0, years = 0, fines = 0, hasLife = false;
+            boxes.forEach(cb => {
+                if (!cb.checked) return;
+                checked++;
+                years += Number(cb.dataset.y);
+                fines += Number(cb.dataset.f);
+                if (cb.dataset.life) hasLife = true;
+            });
+
+            const purity = Math.round(((total - checked) / total) * 100);
+            document.getElementById('score').textContent = purity;
+            document.getElementById('detail').textContent = `${checked} / ${total}`;
+
+            document.getElementById('yearsVal').textContent = fmtYears(years);
+            document.getElementById('yearsSub').innerHTML = hasLife ? 'incl. life' : '&nbsp;';
+            document.getElementById('fineVal').textContent = fmtMoney(fines);
+            document.getElementById('yearsFill').style.setProperty('--fill', fillPct(years, maxYears));
+            document.getElementById('fineFill').style.setProperty('--fill', fillPct(fines, maxFines));
+
+            document.querySelectorAll('.category').forEach(sec => {
+                const b = sec.querySelectorAll('input');
+                const c = sec.querySelectorAll('input:checked').length;
+                sec.querySelector('.count').textContent = `${c}/${b.length}`;
+            });
+        }
+
+        function resetAll() {
+            document.querySelectorAll('#testList input').forEach(cb => cb.checked = false);
+            calculateScore();
+        }
+
+        calculateScore();
+    </script>
+</body>
+</html>
